@@ -1,0 +1,66 @@
+# Deployment guide
+
+The deployment order is: build locally → configure Supabase → verify public and admin flows → push to GitHub → deploy to Vercel → connect `wasi.co.in`.
+
+## 1. Supabase project and migration
+
+Create a Supabase project. Run [`supabase/migrations/202612120001_initial.sql`](supabase/migrations/202612120001_initial.sql) in the Supabase SQL Editor, or apply it through a linked Supabase CLI project. It creates:
+
+- `projects`, `project_technologies`, `project_media`, `project_links`
+- `contact_messages`, `site_settings`, `portfolio_admins`
+- constraints, indexes, updated timestamps and RLS policies
+- a private `project-media` Storage bucket with administrator write policies
+- three unpublished project drafts
+
+Run the migration once. Do not manually create the seed records a second time.
+
+Verify in the Supabase Table Editor that all three drafts have `published = false` and that the Storage bucket is **private**.
+
+## 2. Environment variables
+
+Copy `.env.example` to `.env.local`:
+
+```text
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
+NEXT_PUBLIC_SITE_URL=https://wasi.co.in
+```
+
+Find the URL and publishable key in Supabase **Project Settings → API Keys**. Use the modern publishable key (`sb_publishable_...`) if available. These values are safe for browser use because RLS guards data. Do not add the secret/service role key to the app. `.env.local` is ignored by Git.
+
+## 3. First administrator
+
+In Supabase **Authentication → Providers → Email**, disable public signups for this single-admin site. In **Authentication → Users**, create or invite your own email account through the dashboard. Set a strong password through the secure invitation or recovery flow. Then, in the SQL Editor, grant membership using the real Auth user ID shown in the Users list:
+
+```sql
+insert into public.portfolio_admins (user_id)
+values ('PASTE-AUTH-USER-UUID-HERE');
+```
+
+There is no signup route or public membership policy. Keep this SQL operation in your trusted Supabase administrative session. Test `/admin/login` with the authorized user, then confirm a different Auth user cannot enter the dashboard or mutate records.
+
+## 4. Verify locally
+
+Run `npm run typecheck` and `npm run build`, then `npm run dev`. Check:
+
+1. `/projects` shows no seed drafts before publication; direct draft slugs return 404.
+2. `/admin/login` rejects unauthenticated or unlisted users.
+3. In the dashboard, edit a draft, upload an authentic screenshot, add alt text and publish it.
+4. Confirm the project appears in the archive, search and filters work, and the case-study image loads.
+5. Unpublish it and confirm its URL and image are no longer publicly accessible.
+6. Submit `/contact` and confirm the private inbox receives it; mark it read/unread and delete a test submission.
+7. Edit site settings and confirm public pages update. Check mobile navigation and dashboard at narrow widths.
+
+Use genuine case-study details. The initial drafts intentionally leave unspecified sections empty.
+
+## 5. GitHub and Vercel
+
+After local verification, commit and push this repository to your GitHub remote. Import the repository into Vercel as a **Next.js** project. Add the three environment variables above to Production and Preview as appropriate. Set `NEXT_PUBLIC_SITE_URL` to the actual canonical URL for each environment if you need correct preview metadata. Deploy and inspect Vercel build logs.
+
+In Supabase **Authentication → URL Configuration**, set the production site URL to `https://wasi.co.in` and add any necessary Vercel preview redirect URLs only if you use email invitation or password recovery flows there. Regular password login uses the same-origin app.
+
+## 6. Domain
+
+Add `wasi.co.in` and, if desired, `www.wasi.co.in` in Vercel **Project → Settings → Domains**. Follow the exact A/CNAME records Vercel displays at the domain registrar. Pick `https://wasi.co.in` as the canonical production domain and redirect `www` to it. Wait for Vercel to confirm DNS and TLS, then verify `/`, `/projects`, `/about`, `/contact`, `/admin/login`, `/sitemap.xml` and `/robots.txt` over HTTPS.
+
+Do not declare deployment complete until Vercel shows a successful production deployment and the custom domain resolves and serves the site.

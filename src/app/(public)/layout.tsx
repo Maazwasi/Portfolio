@@ -1,0 +1,8 @@
+import { Navigation } from "@/components/navigation";
+import { Footer } from "@/components/footer";
+import { getSettings } from "@/lib/data";
+
+export default async function PublicLayout({ children }: { children: React.ReactNode }) {
+  const settings = await getSettings();
+  return <><Navigation/><main id="main-content">{children}</main><Footer settings={settings}/></>;
+}
