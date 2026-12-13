@@ -57,6 +57,20 @@ Run `npm run typecheck` and `npm run build`, then `npm run dev`. Check:
 6. Submit `/contact` and confirm the private inbox receives it; mark it read/unread and delete a test submission.
 7. Edit site settings and confirm public pages update. Check mobile navigation and dashboard at narrow widths.
 
+### Contact notifications
+
+The private dashboard polls for new contact messages while it is open. It shows an unread badge in the navigation and a new-message alert without extra configuration. Its summary endpoint checks the signed-in user's `portfolio_admins` membership before returning any inbox data.
+
+For email notifications, add and verify `wasi.co.in` (or a sending subdomain) in Resend, then create a sending API key. Set these server-only environment variables in Vercel Production and locally as needed:
+
+```text
+RESEND_API_KEY=re_...
+CONTACT_NOTIFICATION_TO=skmaazwasi@gmail.com
+CONTACT_NOTIFICATION_FROM=WASI Portfolio <notifications@wasi.co.in>
+```
+
+Use a sender address on the verified domain. Never use `NEXT_PUBLIC_` for the API key. The email only says that a new message arrived and links to `/admin/messages`; visitor details stay in the private inbox. The contact form still reports success if email delivery fails, because its database save is the source of truth. Check Vercel function logs and Resend delivery events if a notification is missing. Submit one test contact message after deployment, then check both the admin badge and the destination inbox.
+
 Use genuine case-study details. The initial drafts intentionally leave unspecified sections empty.
 
 ## 5. GitHub and Vercel
