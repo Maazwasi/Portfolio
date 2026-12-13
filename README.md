@@ -27,7 +27,7 @@ npm start
 | --- | --- |
 | `src/app/(public)` | Homepage, projects, case studies, about and contact |
 | `src/app/admin` | Private CMS and sign in |
-| `src/app/auth/confirm` | One-time invitation verification |
+| `src/app/auth/confirm` | Optional server-side invitation verification |
 | `src/app/api/media` | RLS-aware private bucket image delivery |
 | `src/components` | Public and admin UI |
 | `src/lib/actions` | Validated Server Actions |

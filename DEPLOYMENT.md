@@ -32,7 +32,7 @@ Find the URL and publishable key in Supabase **Project Settings → API Keys**. 
 
 ## 3. First administrator
 
-Before sending an invitation, deploy the site and set the Supabase **Authentication → URL Configuration → Site URL** to its working HTTPS origin. In **Authentication → Emails → Invite user**, change the invitation link from `{{ .ConfirmationURL }}` to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite`. The `/auth/confirm` route exchanges the one-time token for a cookie session and opens `/admin/setup-password`.
+Before sending an invitation, set the Supabase **Authentication → URL Configuration → Site URL** to `https://maaz.wasi.co.in`. The default invite email redirects there with a one-time session in the URL fragment. The homepage transfers that session to Supabase's cookie client and opens `/admin/setup-password`. If custom SMTP is later configured and the invite email template becomes editable, it can instead link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite`; that route verifies the token on the server.
 
 In Supabase **Authentication → Providers → Email**, disable public signups for this single-admin site. In **Authentication → Users**, invite `skmaazwasi@gmail.com` through the dashboard. Then, in the SQL Editor, grant membership using the real Auth user ID shown in the Users list:
 
