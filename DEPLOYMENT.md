@@ -32,7 +32,7 @@ Find the URL and publishable key in Supabase **Project Settings → API Keys**. 
 
 ## 3. First administrator
 
-Before sending an invitation, set the Supabase **Authentication → URL Configuration → Site URL** to `https://maaz.wasi.co.in`. The default invite or recovery email redirects there with a one-time session in the URL fragment. The homepage verifies the session, checks administrator membership, and displays a password form. After saving the password, sign in at `/admin/login`. If custom SMTP is later configured and the invite email template becomes editable, it can instead link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite`; that route verifies the token on the server.
+Before sending an invitation, set the Supabase **Authentication → URL Configuration → Site URL** to `https://maaz.wasi.co.in`. The default invite or recovery email redirects there with a one-time session in the URL fragment or a PKCE code in the query string. The homepage verifies the session, checks administrator membership, and displays a password form. After saving the password, the browser opens `/admin`. If custom SMTP is later configured and the invite email template becomes editable, it can instead link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite`; that route verifies the token on the server.
 
 In Supabase **Authentication → Providers → Email**, disable public signups for this single-admin site. In **Authentication → Users**, invite `skmaazwasi@gmail.com` through the dashboard. Then, in the SQL Editor, grant membership using the real Auth user ID shown in the Users list:
 
@@ -41,7 +41,9 @@ insert into public.portfolio_admins (user_id)
 values ('PASTE-AUTH-USER-UUID-HERE');
 ```
 
-There is no signup route or public membership policy. Keep this SQL operation in your trusted Supabase administrative session. The invited admin opens the invitation email and sets a unique password of at least 12 characters on the site. If the account was confirmed but no password was set, use **Authentication → Users → Send password recovery** for that account. Test `/admin/login` with the authorized user, then confirm a different Auth user cannot enter the dashboard or mutate records.
+There is no signup route or public membership policy. Keep this SQL operation in your trusted Supabase administrative session. The invited admin opens the invitation email and sets a unique password of at least 12 characters on the site. If the account was confirmed but no password was set, use `/admin/forgot-password` to request a recovery link. Test `/admin/login` with the authorized user, then confirm a different Auth user cannot enter the dashboard or mutate records.
+
+For passwordless admin sign-in, `/admin/email-code` sends a code only to an existing Auth user (`shouldCreateUser: false`). In Supabase **Authentication → Email Templates → Magic link or OTP**, include `{{ .Token }}` in the email body so the email contains the six-digit code. The app verifies it with `verifyOtp`, then checks `portfolio_admins` before opening the dashboard. With the default template, Supabase sends a clickable magic link instead of a code.
 
 ## 4. Verify locally
 
