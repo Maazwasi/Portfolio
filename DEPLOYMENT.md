@@ -4,7 +4,7 @@ The deployment order is: build locally → configure Supabase → verify public 
 
 ## 1. Supabase project and migration
 
-Create a Supabase project. Run [`supabase/migrations/202612120001_initial.sql`](supabase/migrations/202612120001_initial.sql) in the Supabase SQL Editor, or apply it through a linked Supabase CLI project. It creates:
+Create a Supabase project. Apply both files in [`supabase/migrations`](supabase/migrations) in filename order using the Supabase SQL Editor, or apply them through a linked Supabase CLI project. The first creates:
 
 - `projects`, `project_technologies`, `project_media`, `project_links`
 - `contact_messages`, `site_settings`, `portfolio_admins`
@@ -12,7 +12,9 @@ Create a Supabase project. Run [`supabase/migrations/202612120001_initial.sql`](
 - a private `project-media` Storage bucket with administrator write policies
 - three unpublished project drafts
 
-Run the migration once. Do not manually create the seed records a second time.
+The second migration grants the SQL table privileges needed for anonymous public reads and authenticated admin operations. RLS policies still decide which rows can be accessed.
+
+Run each migration once. Do not manually create the seed records a second time.
 
 Verify in the Supabase Table Editor that all three drafts have `published = false` and that the Storage bucket is **private**.
 
@@ -30,14 +32,16 @@ Find the URL and publishable key in Supabase **Project Settings → API Keys**. 
 
 ## 3. First administrator
 
-In Supabase **Authentication → Providers → Email**, disable public signups for this single-admin site. In **Authentication → Users**, create or invite your own email account through the dashboard. Set a strong password through the secure invitation or recovery flow. Then, in the SQL Editor, grant membership using the real Auth user ID shown in the Users list:
+Before sending an invitation, deploy the site and set the Supabase **Authentication → URL Configuration → Site URL** to its working HTTPS origin. In **Authentication → Emails → Invite user**, change the invitation link from `{{ .ConfirmationURL }}` to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite`. The `/auth/confirm` route exchanges the one-time token for a cookie session and opens `/admin/setup-password`.
+
+In Supabase **Authentication → Providers → Email**, disable public signups for this single-admin site. In **Authentication → Users**, invite `skmaazwasi@gmail.com` through the dashboard. Then, in the SQL Editor, grant membership using the real Auth user ID shown in the Users list:
 
 ```sql
 insert into public.portfolio_admins (user_id)
 values ('PASTE-AUTH-USER-UUID-HERE');
 ```
 
-There is no signup route or public membership policy. Keep this SQL operation in your trusted Supabase administrative session. Test `/admin/login` with the authorized user, then confirm a different Auth user cannot enter the dashboard or mutate records.
+There is no signup route or public membership policy. Keep this SQL operation in your trusted Supabase administrative session. The invited admin opens the invitation email and sets a unique password of at least 12 characters on the site. Test `/admin/login` with the authorized user, then confirm a different Auth user cannot enter the dashboard or mutate records.
 
 ## 4. Verify locally
 
@@ -57,7 +61,7 @@ Use genuine case-study details. The initial drafts intentionally leave unspecifi
 
 After local verification, commit and push this repository to your GitHub remote. Import the repository into Vercel as a **Next.js** project. Add the three environment variables above to Production and Preview as appropriate. Set `NEXT_PUBLIC_SITE_URL` to the actual canonical URL for each environment if you need correct preview metadata. Deploy and inspect Vercel build logs.
 
-In Supabase **Authentication → URL Configuration**, set the production site URL to `https://wasi.co.in` and add any necessary Vercel preview redirect URLs only if you use email invitation or password recovery flows there. Regular password login uses the same-origin app.
+Once the production domain works, use `https://wasi.co.in` as the Supabase Auth Site URL. Add any necessary Vercel preview redirect URLs only if you use email invitation or password recovery flows there. Regular password login uses the same-origin app.
 
 ## 6. Domain
 

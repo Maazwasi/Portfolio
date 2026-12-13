@@ -5,7 +5,7 @@ A Next.js 16, TypeScript and Supabase portfolio with a private editorial dashboa
 ## Local setup
 
 1. Install Node.js 20.9 or newer and run `npm install`.
-2. Create a Supabase project. Apply `supabase/migrations/202612120001_initial.sql` in the SQL Editor or with the Supabase CLI.
+2. Create a Supabase project. Apply both files in `supabase/migrations` in filename order using the SQL Editor or Supabase CLI.
 3. Copy `.env.example` to `.env.local` and add your project URL and publishable key. Never add a service role key to browser variables.
 4. Create your first administrator using the procedure in [DEPLOYMENT.md](DEPLOYMENT.md#first-administrator).
 5. Run `npm run dev` and open `http://localhost:3000`. Sign in at `/admin/login`.
@@ -27,6 +27,7 @@ npm start
 | --- | --- |
 | `src/app/(public)` | Homepage, projects, case studies, about and contact |
 | `src/app/admin` | Private CMS and sign in |
+| `src/app/auth/confirm` | One-time invitation verification |
 | `src/app/api/media` | RLS-aware private bucket image delivery |
 | `src/components` | Public and admin UI |
 | `src/lib/actions` | Validated Server Actions |
@@ -34,7 +35,7 @@ npm start
 | `src/lib/data.ts` | Database queries |
 | `src/lib/types.ts` | Schema-shaped TypeScript domain types |
 | `src/lib/validation.ts` | Zod input schemas |
-| `supabase/migrations` | Schema, RLS, private storage bucket and seed migration |
+| `supabase/migrations` | Schema, RLS, private storage bucket, seed data and table grants |
 
 ## Editorial workflow
 
