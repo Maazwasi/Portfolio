@@ -1277,10 +1277,17 @@ export function TrainSceneCanvas({
       const nextFov = fovA + (fovB - fovA) * segFrac;
 
       const aspect = camera.aspect || 1.6;
-      const responsiveFov = aspect < 1.35 ? nextFov + (1.35 - aspect) * 18 : nextFov;
+      const responsiveFov = Math.min(
+        74,
+        aspect < 1.35 ? nextFov + (1.35 - aspect) * 16 : nextFov,
+      );
       if (Math.abs(camera.fov - responsiveFov) > 0.05) {
         camera.fov = responsiveFov;
         camera.updateProjectionMatrix();
+      }
+
+      if (aspect < 1.0 && tmpPos.z > 4.5) {
+        tmpPos.z += (1.0 - aspect) * (tmpPos.z - 4.5) * 0.42;
       }
 
       if (!prefersReducedMotion) {

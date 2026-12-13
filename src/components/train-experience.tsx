@@ -335,7 +335,8 @@ export function TrainExperience({
     const clamped = Math.max(0, Math.min(1, vis));
     const fade = Math.min(1, clamped * 1.85);
     const clipInset = (1 - clamped) * 44;
-    const rollerTravel = (1 - clamped) * 130;
+    const maxTravel = typeof window !== "undefined" && window.innerWidth < 768 ? 64 : 130;
+    const rollerTravel = (1 - clamped) * maxTravel;
 
     if (wrapEl) {
       wrapEl.style.visibility = clamped <= 0.01 ? "hidden" : "visible";
@@ -431,6 +432,24 @@ export function TrainExperience({
         })}
       </aside>
 
+      {/* Mobile Bottom Station Dock (shown on <= 768px) */}
+      <nav className="mobile-station-dock" aria-label="Mobile section navigation">
+        {railNodes.map((node) => {
+          const active = activeStation === node.key;
+          return (
+            <button
+              key={`mob-${node.key}`}
+              type="button"
+              className="mobile-dock-btn mono"
+              data-active={active}
+              onClick={() => scrollToTrainAnchor(node.id)}
+            >
+              {node.label}
+            </button>
+          );
+        })}
+      </nav>
+
       {/* ============================================================ */}
       {/* LANDING HERO WITH SMOOTH DISSOLVE INTO THE 3D TRAIN          */}
       {/* ============================================================ */}
@@ -438,18 +457,9 @@ export function TrainExperience({
         ref={heroWrapRef}
         data-anchor="hero"
         data-align="0.25"
-        style={{ position: "relative", height: "145vh", zIndex: 25 }}
+        className="hero-stage-wrap"
       >
-        <div
-          style={{
-            position: "sticky",
-            top: 72,
-            height: "calc(100vh - 72px)",
-            display: "flex",
-            alignItems: "center",
-            overflow: "hidden",
-          }}
-        >
+        <div className="hero-stage-sticky">
           {/* Translucent Cream #F3EEE3 Marauder's Map wash so Hogwarts Express & Viaduct show clearly behind Hero */}
           <motion.div
             style={{
@@ -652,18 +662,7 @@ export function TrainExperience({
         <div data-anchor="d1" data-align="0.5" style={{ height: "42vh" }} aria-hidden="true" />
 
         <section style={{ position: "relative", minHeight: "140vh" }}>
-          <div
-            style={{
-              position: "sticky",
-              top: 82,
-              minHeight: "calc(100vh - 104px)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              paddingInline: 24,
-              pointerEvents: "none",
-            }}
-          >
+          <div className="car-sticky-stage">
             <div ref={car1WrapRef} className="parchment-wrap" style={{ opacity: 0, visibility: "hidden", pointerEvents: "none" }}>
               <ScrollRoller position="top" rollerRef={car1TopRollerRef} />
               <div ref={car1Ref} className="cabin-panel">
@@ -720,8 +719,8 @@ export function TrainExperience({
                     <div
                       style={{
                         display: "grid",
-                        gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
-                        gap: 18,
+                        gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 250px), 1fr))",
+                        gap: 16,
                         alignItems: "start",
                       }}
                     >
@@ -870,18 +869,7 @@ export function TrainExperience({
         <div data-anchor="d2" data-align="0.5" style={{ height: "42vh" }} aria-hidden="true" />
 
         <section style={{ position: "relative", minHeight: "140vh" }}>
-          <div
-            style={{
-              position: "sticky",
-              top: 82,
-              minHeight: "calc(100vh - 104px)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              paddingInline: 24,
-              pointerEvents: "none",
-            }}
-          >
+          <div className="car-sticky-stage">
             <div ref={car2WrapRef} className="parchment-wrap" style={{ opacity: 0, visibility: "hidden", pointerEvents: "none" }}>
               <ScrollRoller position="top" rollerRef={car2TopRollerRef} />
               <div ref={car2Ref} className="cabin-panel">
@@ -1206,18 +1194,7 @@ export function TrainExperience({
         <div data-anchor="d3" data-align="0.5" style={{ height: "42vh" }} aria-hidden="true" />
 
         <section style={{ position: "relative", minHeight: "140vh" }}>
-          <div
-            style={{
-              position: "sticky",
-              top: 82,
-              minHeight: "calc(100vh - 104px)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              paddingInline: 24,
-              pointerEvents: "none",
-            }}
-          >
+          <div className="car-sticky-stage">
             <div ref={car3WrapRef} className="parchment-wrap" style={{ opacity: 0, visibility: "hidden", pointerEvents: "none" }}>
               <ScrollRoller position="top" rollerRef={car3TopRollerRef} />
               <div ref={car3Ref} className="cabin-panel">
@@ -1227,8 +1204,8 @@ export function TrainExperience({
                   <div
                     style={{
                       display: "grid",
-                      gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))",
-                      gap: 24,
+                      gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))",
+                      gap: 20,
                       alignItems: "start",
                     }}
                   >
