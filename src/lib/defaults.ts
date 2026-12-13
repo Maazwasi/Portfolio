@@ -11,5 +11,5 @@ export const defaultSettings: SiteSettings = {
   availability_status: null, updated_at: "",
 };
 
-export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://wasi.co.in";
+export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://maaz.wasi.co.in";
 export const isConfigured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);

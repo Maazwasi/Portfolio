@@ -1,6 +1,6 @@
 # Deployment guide
 
-The deployment order is: build locally → configure Supabase → verify public and admin flows → push to GitHub → deploy to Vercel → connect `wasi.co.in`.
+The deployment order is: build locally → configure Supabase → verify public and admin flows → push to GitHub → deploy to Vercel → verify `maaz.wasi.co.in`.
 
 ## 1. Supabase project and migration
 
@@ -25,7 +25,7 @@ Copy `.env.example` to `.env.local`:
 ```text
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
-NEXT_PUBLIC_SITE_URL=https://wasi.co.in
+NEXT_PUBLIC_SITE_URL=https://maaz.wasi.co.in
 ```
 
 Find the URL and publishable key in Supabase **Project Settings → API Keys**. Use the modern publishable key (`sb_publishable_...`) if available. These values are safe for browser use because RLS guards data. Do not add the secret/service role key to the app. `.env.local` is ignored by Git.
@@ -61,10 +61,10 @@ Use genuine case-study details. The initial drafts intentionally leave unspecifi
 
 After local verification, commit and push this repository to your GitHub remote. Import the repository into Vercel as a **Next.js** project. Add the three environment variables above to Production and Preview as appropriate. Set `NEXT_PUBLIC_SITE_URL` to the actual canonical URL for each environment if you need correct preview metadata. Deploy and inspect Vercel build logs.
 
-Once the production domain works, use `https://wasi.co.in` as the Supabase Auth Site URL. Add any necessary Vercel preview redirect URLs only if you use email invitation or password recovery flows there. Regular password login uses the same-origin app.
+Use `https://maaz.wasi.co.in` as the Supabase Auth Site URL. Add any necessary Vercel preview redirect URLs only if you use email invitation or password recovery flows there. Regular password login uses the same-origin app.
 
 ## 6. Domain
 
-Add `wasi.co.in` and, if desired, `www.wasi.co.in` in Vercel **Project → Settings → Domains**. Follow the exact A/CNAME records Vercel displays at the domain registrar. Pick `https://wasi.co.in` as the canonical production domain and redirect `www` to it. Wait for Vercel to confirm DNS and TLS, then verify `/`, `/projects`, `/about`, `/contact`, `/admin/login`, `/sitemap.xml` and `/robots.txt` over HTTPS.
+`maaz.wasi.co.in` is the selected canonical domain and is assigned to the Vercel project. Verify `/`, `/projects`, `/about`, `/contact`, `/admin/login`, `/sitemap.xml` and `/robots.txt` over HTTPS after every production deployment.
 
 Do not declare deployment complete until Vercel shows a successful production deployment and the custom domain resolves and serves the site.
